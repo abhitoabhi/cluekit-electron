@@ -1,0 +1,36 @@
+{
+  "name": "cluekit-ai",
+  "productName": "ClueKit AI",
+  "version": "0.1.0",
+  "description": "ClueKit AI — invisible AI meeting/interview copilot",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:renderer": "vite build",
+    "dev:renderer": "vite build --watch",
+    "dev": "concurrently --kill-others \"npm run dev:renderer\" \"nodemon --watch renderer --delay 1 --exec electron .\" "
+  },
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@supabase/supabase-js": "^2.112.4",
+    "dotenv": "^16.4.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^10.1.0",
+    "react-syntax-highlighter": "^16.1.1",
+    "remark-gfm": "^4.0.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.5.4",
+    "concurrently": "^9.1.0",
+    "electron": "^32.0.0",
+    "nodemon": "^3.1.7",
+    "postcss": "^8.5.26",
+    "tailwindcss": "^3.4.19",
+    "vite": "^5.4.11"
+  }
+}

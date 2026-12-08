@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base reset ────────────────────────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body, #root {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* ── Thin scrollbar utilities ──────────────────────────────────────────────── */
+@layer utilities {
+  /* Blue-accent scrollbar (answer panel) */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(79, 111, 224, 0.2) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 3px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgba(79, 111, 224, 0.2);
+    border-radius: 2px;
+  }
+
+  /* Neutral scrollbar (transcript / context / setup body) */
+  .scrollbar-thin-white {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.1) transparent;
+  }
+  .scrollbar-thin-white::-webkit-scrollbar {
+    width: 3px;
+  }
+  .scrollbar-thin-white::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 2px;
+  }
+
+  /* Streaming cursor: AnswerText::after */
+  .streaming-cursor::after {
+    content: '▊';
+    font-size: 13px;
+    opacity: 0.5;
+    animation: breathe 0.8s ease-in-out infinite;
+    margin-left: 2px;
+  }
+
+  /* Shimmer gradient text — dark-to-blue on light bg */
+  .shimmer-text {
+    background: linear-gradient(135deg, #0c0e14 30%, #4f6fe0 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 5s linear infinite;
+  }
+
+  /* Electron drag regions */
+  .app-drag    { -webkit-app-region: drag; }
+  .app-no-drag { -webkit-app-region: no-drag; }
+}
+
+/* ── Keyframes ─────────────────────────────────────────────────────────────── */
+@keyframes breathe {
+  0%, 100% { opacity: 0.5; }
+  50%       { opacity: 1;   }
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(31, 170, 109, 0.22); }
+  50%       { box-shadow: 0 0 0 5px transparent; }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInLine {
+  from { opacity: 0; transform: translateY(2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+@keyframes wave {
+  0%   { height: 3px; }
+  50%  { height: 14px; }
+  100% { height: 3px; }
+}
