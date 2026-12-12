@@ -8,6 +8,7 @@ const {
   session,
   desktopCapturer,
   shell,
+  systemPreferences,
 } = require("electron");
 const path = require("path");
 const WebSocket = require("ws");
@@ -73,6 +74,11 @@ if (!gotTheLock) {
 app.on("open-url", (event, url) => {
   event.preventDefault();
   if (url.startsWith("cluekit://")) {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      if (!mainWindow.isVisible()) mainWindow.show();
+      mainWindow.focus();
+    }
     if (mainWindow && mainWindow.webContents) {
       mainWindow.webContents.send("auth-callback", url);
     } else {
@@ -107,8 +113,14 @@ function createWindow() {
   mainWindow.setAlwaysOnTop(true, "screen-saver");
   mainWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
 
-  // Exclude window from screen capture / recording
+  // Exclude window from screen capture / recording (Google Meet, Zoom, Teams)
   mainWindow.setContentProtection(true);
+
+  if (process.platform === "darwin") {
+    // Hide from macOS Dock, Cmd+Tab, and Mission Control during screen shares
+    app.dock?.hide();
+    mainWindow.setHiddenInMissionControl?.(true);
+  }
 
   mainWindow.loadFile(path.join(__dirname, "renderer", "index.html"));
 
@@ -533,7 +545,14 @@ function registerPermissionHandlers() {
   });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  if (process.platform === "darwin") {
+    try {
+      await systemPreferences.askForMediaAccess("microphone");
+    } catch (e) {
+      console.warn("[macOS] Microphone permission prompt skipped:", e.message);
+    }
+  }
   registerPermissionHandlers();
   createWindow();
   registerShortcuts();

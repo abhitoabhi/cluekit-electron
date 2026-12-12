@@ -43,7 +43,14 @@ export function useAudio({ testMode }) {
     audioCtxRef.current = audioCtx;
 
     const audioTracks = stream.getAudioTracks();
-    if (!audioTracks.length) throw new Error('No audio tracks available in stream');
+    if (!audioTracks.length) {
+      const isMac = navigator.userAgent.toLowerCase().includes('mac');
+      throw new Error(
+        isMac && !useMic
+          ? 'System audio unavailable on macOS — enable Screen & System Audio Recording permission in System Settings, or switch to Mic mode.'
+          : 'No audio tracks available in stream'
+      );
+    }
 
     const src = audioCtx.createMediaStreamSource(stream);
     const processor = audioCtx.createScriptProcessor(4096, 1, 1);

@@ -8,10 +8,68 @@
     "start": "electron .",
     "build:renderer": "vite build",
     "dev:renderer": "vite build --watch",
-    "dev": "concurrently --kill-others \"npm run dev:renderer\" \"nodemon --watch renderer --delay 1 --exec electron .\" "
+    "dev": "concurrently --kill-others \"npm run dev:renderer\" \"nodemon --watch renderer --delay 1 --exec electron .\" ",
+    "dist:win": "npm run build:renderer && electron-builder --win",
+    "dist:mac": "npm run build:renderer && electron-builder --mac"
   },
-  "author": "",
+  "author": "ClueKit AI",
   "license": "UNLICENSED",
+  "build": {
+    "appId": "ai.cluekit.desktop",
+    "productName": "ClueKit AI",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "protocols": [
+      {
+        "name": "ClueKit Auth",
+        "schemes": [
+          "cluekit"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "ClueKit-AI-Setup-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "ClueKit-AI-${version}-${arch}.dmg",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "ClueKit AI needs microphone access to transcribe interview questions in dev/mic mode.",
+        "NSScreenCaptureUsageDescription": "ClueKit AI needs screen capture access to analyze coding problems and capture interviewer system audio.",
+        "LSUIElement": true
+      }
+    }
+  },
   "dependencies": {
     "@google/genai": "^1.0.0",
     "@supabase/supabase-js": "^2.112.4",
@@ -28,6 +86,7 @@
     "autoprefixer": "^10.5.4",
     "concurrently": "^9.1.0",
     "electron": "^32.0.0",
+    "electron-builder": "^25.1.8",
     "nodemon": "^3.1.7",
     "postcss": "^8.5.26",
     "tailwindcss": "^3.4.19",
