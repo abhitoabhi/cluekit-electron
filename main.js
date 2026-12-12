@@ -97,6 +97,7 @@ function createWindow() {
     height: 380,
     x: width - 440,
     y: 40,
+    icon: path.join(__dirname, "build", process.platform === "win32" ? "icon.ico" : "icon.png"),
     frame: false,
     transparent: true,
     alwaysOnTop: true,
