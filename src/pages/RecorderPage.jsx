@@ -242,7 +242,6 @@ const BAR = {
 export default function RecorderPage({ user, credits = 0, setCredits, interviewContext = null, onStop, onLogout, onBuyCredits }) {
   const [isListening, setIsListening]     = useState(false);
   const [connecting, setConnecting]        = useState(false);   // between click and 'connected'
-  const [testMode, setTestMode]            = useState(false);   // false = system audio (interviewer), true = mic (dev)
   const [errMsg, setErrMsg]               = useState('');       // last error to show in status bar
   const [clickThrough, setClickThrough]   = useState(false);
   const [opacity, setOpacity]             = useState(1);
@@ -294,8 +293,8 @@ export default function RecorderPage({ user, credits = 0, setCredits, interviewC
     if (cardRef.current) cardRef.current.scrollTop = cardRef.current.scrollHeight;
   }, [currentAnswer, answerLoading]);
 
-  // Audio
-  const { startAudio, stopAudio } = useAudio({ testMode });
+  // Audio — strictly system audio (interviewer voice only, never candidate mic)
+  const { startAudio, stopAudio } = useAudio({ testMode: false });
 
   // Window resize
   const hasContent = answerLoading || currentAnswer.length > 0 || qaHistory.length > 0;
@@ -488,22 +487,6 @@ export default function RecorderPage({ user, credits = 0, setCredits, interviewC
     }
   }, [stopAudio, onStop]);
 
-  // Switch audio source (System Audio <-> Mic) without ending the active interview session
-  const handleToggleAudioSource = useCallback(async () => {
-    const nextMode = !testMode;
-    setTestMode(nextMode);
-    setErrMsg('');
-    if (isListening) {
-      stopAudio();
-      try {
-        await startAudio(nextMode);
-      } catch (err) {
-        console.error('[handleToggleAudioSource]', err);
-        setErrMsg(err?.message || `Could not switch to ${nextMode ? 'Mic' : 'System Audio'}`);
-      }
-    }
-  }, [testMode, isListening, stopAudio, startAudio]);
-
   // Pause/mute local audio capture without ending the interview session
   const handleStop = useCallback(() => {
     micWantedRef.current = false;
@@ -629,7 +612,7 @@ export default function RecorderPage({ user, credits = 0, setCredits, interviewC
 
         {/* Centered primary controls */}
         <div style={{ display:'flex', alignItems:'center', justifyContent:'center', flexWrap:'wrap', gap:'6px', flexShrink:1, minWidth:0 }}>
-          {/* Mic selector */}
+          {/* Listen to Interviewer toggle */}
           <button
             onClick={isListening || connecting ? handleStop : handleStart}
             style={pillBtn({
@@ -645,28 +628,12 @@ export default function RecorderPage({ user, credits = 0, setCredits, interviewC
                 ? '1px solid rgba(234,179,8,0.35)'
                 : 'none',
             })}
-            title={isListening ? 'Pause listening (Ctrl+M)' : connecting ? 'Connecting…' : 'Start listening (Ctrl+M)'}
+            title={isListening ? 'Pause listening to interviewer (Ctrl+M)' : connecting ? 'Connecting…' : 'Listen to interviewer (Ctrl+M)'}
             className="app-no-drag"
           >
             <MicIcon/>
-            {isListening ? 'Listening' : connecting ? '…' : 'Mic'}
+            {isListening ? 'Listening' : connecting ? '…' : 'Listen'}
             <span style={{ fontSize:'10px', color: isListening ? 'rgba(134,239,172,0.85)' : C.dim }}>Ctrl M</span>
-          </button>
-
-          {/* System Audio (Interviewer) / Mic (Dev) toggle */}
-          <button
-            onClick={handleToggleAudioSource}
-            style={pillBtn({
-              padding: '5px 8px',
-              fontSize: '10px',
-              background: testMode ? 'rgba(234,179,8,0.16)' : C.pill,
-              color: testMode ? '#fde047' : C.text,
-              border: testMode ? '1px solid rgba(234,179,8,0.35)' : 'none',
-            })}
-            className="app-no-drag"
-            title={testMode ? 'Dev Mode: Listening to YOUR Mic — click to switch to Interviewer (System Audio)' : 'Listening to Interviewer (System Audio) — click to switch to Your Mic (Dev)'}
-          >
-            {testMode ? '🎙 Mic (Dev)' : '🖥 Interviewer'}
           </button>
 
           {/* Separator */}
@@ -958,7 +925,7 @@ export default function RecorderPage({ user, credits = 0, setCredits, interviewC
             ? 'Connecting to Deepgram…'
             : isListening
             ? 'Listening… (speak next question)'
-            : 'Click the Mic button to start'}
+            : 'Click Listen (Ctrl+M) to capture interviewer audio'}
         </span>
 
         {(finalLines.length > 0 || interimText) && (
