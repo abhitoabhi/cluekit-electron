@@ -42,10 +42,11 @@ export default function LoginPage({ onLogin, user, credits, onLogout, onBuyCredi
     setLoading(true);
     setErrorMsg('');
     try {
+      const backendBase = import.meta.env.VITE_BACKEND_URL || 'https://cluekit-backend.onrender.com';
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: 'cluekit://auth/callback',
+          redirectTo: `${backendBase}/auth/desktop-callback`,
           skipBrowserRedirect: true,
         },
       });
