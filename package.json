@@ -1,7 +1,7 @@
 {
   "name": "cluekit-ai",
   "productName": "ClueKit AI",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "ClueKit AI — invisible AI meeting/interview copilot",
   "main": "main.js",
   "scripts": {
