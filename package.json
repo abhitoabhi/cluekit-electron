@@ -17,6 +17,13 @@
   "build": {
     "appId": "ai.cluekit.desktop",
     "productName": "ClueKit AI",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "abhitoabhi",
+        "repo": "cluekit-electron"
+      }
+    ],
     "directories": {
       "output": "dist"
     },
@@ -74,6 +81,7 @@
     "@google/genai": "^1.0.0",
     "@supabase/supabase-js": "^2.112.4",
     "dotenv": "^16.4.5",
+    "electron-updater": "^6.3.9",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",

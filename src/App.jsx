@@ -18,6 +18,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [credits, setCredits] = useState(0);
   const [interviewContext, setInterviewContext] = useState(null);
+  const [updateInfo, setUpdateInfo] = useState(null);
 
   // Sync token to main process and refresh user credit balance from Backend API or Supabase DB
   const syncUserAndCredits = useCallback(async (session) => {
@@ -64,6 +65,14 @@ export default function App() {
 
     return () => subscription.unsubscribe();
   }, [syncUserAndCredits]);
+
+  // Listen for auto-update availability notifications
+  useEffect(() => {
+    if (!window.copilot?.onUpdateAvailable) return;
+    return window.copilot.onUpdateAvailable((info) => {
+      if (info?.version) setUpdateInfo(info);
+    });
+  }, []);
 
   // Listen to live credit updates from backend (via WebSocket events in main process)
   useEffect(() => {
@@ -187,6 +196,34 @@ export default function App() {
 
   return (
     <>
+      {updateInfo && page !== 'recorder' && (
+        <div
+          className="app-no-drag fixed bottom-2 left-2 right-2 z-[9999] flex items-center justify-between gap-2 rounded-lg bg-blue-600 px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg"
+        >
+          <span>Update v{updateInfo.version} is ready</span>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => {
+                if (updateInfo.canAutoInstall) {
+                  window.copilot?.installUpdate?.();
+                } else if (updateInfo.downloadUrl) {
+                  window.copilot?.openExternal?.(updateInfo.downloadUrl);
+                }
+              }}
+              className="rounded bg-white px-2 py-0.5 text-[10px] font-bold text-blue-700 hover:bg-blue-50"
+            >
+              {updateInfo.canAutoInstall ? 'Restart & Update' : 'Download'}
+            </button>
+            <button
+              onClick={() => setUpdateInfo(null)}
+              className="text-white/80 hover:text-white px-1"
+              title="Dismiss"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
       {page === 'login' && (
         <LoginPage
           onLogin={() => setPage('setup')}

@@ -545,6 +545,80 @@ function registerPermissionHandlers() {
   });
 }
 
+function isNewerVersion(latest, current) {
+  const a = String(latest).replace(/^v/, "").split(".").map(Number);
+  const b = String(current).replace(/^v/, "").split(".").map(Number);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const diff = (a[i] || 0) - (b[i] || 0);
+    if (diff !== 0) return diff > 0;
+  }
+  return false;
+}
+
+function setupAutoUpdater() {
+  if (!app.isPackaged) return;
+
+  if (process.platform === "win32") {
+    try {
+      const { autoUpdater } = require("electron-updater");
+      autoUpdater.autoDownload = true;
+      autoUpdater.autoInstallOnAppQuit = true;
+
+      autoUpdater.on("update-downloaded", (info) => {
+        mainWindow?.webContents.send("update-available-info", {
+          version: info.version,
+          canAutoInstall: true,
+        });
+      });
+
+      autoUpdater.on("error", (err) => {
+        console.warn("[AutoUpdater] error:", err?.message || err);
+      });
+
+      ipcMain.on("install-update", () => {
+        autoUpdater.quitAndInstall(false, true);
+      });
+
+      setTimeout(() => {
+        autoUpdater.checkForUpdates().catch(() => {});
+      }, 4000);
+    } catch (e) {
+      console.warn("[AutoUpdater] init failed:", e.message);
+    }
+    return;
+  }
+
+  // macOS unsigned fallback: check latest GitHub Release and offer 1-click download
+  if (process.platform === "darwin") {
+    setTimeout(async () => {
+      try {
+        const { net } = require("electron");
+        const res = await net.fetch(
+          "https://api.github.com/repos/abhitoabhi/cluekit-electron/releases/latest",
+          { headers: { "User-Agent": "ClueKit-AI-Updater" } }
+        );
+        if (!res.ok) return;
+        const release = await res.json();
+        const latestVer = release?.tag_name || "";
+        if (latestVer && isNewerVersion(latestVer, app.getVersion())) {
+          const dmgAsset = (release.assets || []).find((a) =>
+            String(a.name || "").endsWith(".dmg")
+          );
+          mainWindow?.webContents.send("update-available-info", {
+            version: latestVer.replace(/^v/, ""),
+            canAutoInstall: false,
+            downloadUrl:
+              dmgAsset?.browser_download_url ||
+              "https://github.com/abhitoabhi/cluekit-electron/releases/latest",
+          });
+        }
+      } catch (e) {
+        console.warn("[macOS Update Check] failed:", e.message);
+      }
+    }, 4000);
+  }
+}
+
 app.whenReady().then(async () => {
   if (process.platform === "darwin") {
     try {
@@ -556,6 +630,7 @@ app.whenReady().then(async () => {
   registerPermissionHandlers();
   createWindow();
   registerShortcuts();
+  setupAutoUpdater();
 });
 
 app.on("will-quit", () => {

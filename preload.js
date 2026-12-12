@@ -45,6 +45,10 @@ contextBridge.exposeInMainWorld('copilot', {
   onAuthCallback: (cb) => listen('auth-callback', cb),
   setSessionToken: (token) => ipcRenderer.send('set-session-token', token),
 
+  // auto-update
+  onUpdateAvailable: (cb) => listen('update-available-info', cb),
+  installUpdate: () => ipcRenderer.send('install-update'),
+
   // zoom (webFrame operates in the renderer process — no round-trip needed)
   setZoomFactor: (f) => webFrame.setZoomFactor(f),
   getZoomFactor: () => webFrame.zoomFactor,
